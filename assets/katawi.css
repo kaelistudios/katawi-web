@@ -15,8 +15,9 @@
   --kaeli-line: var(--border); --kaeli-card: var(--surface); --kaeli-muted: var(--muted); --kaeli-accent: var(--primary);
   color-scheme: light;
 }
+/* Noche: con el modo oscuro del sistema (si la persona no eligió claro) o con el botón (data-theme="dark"). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #16161B; --surface: #1F1F26; --surface-alt: #292931; --text: #F6F1EC; --muted: #B3ACA6;
     --border: #33333D; --divider: #45454F; --primary: #FF6B83; --on-primary: #2A0710;
     --primary-soft: #3D1D27; --on-primary-soft: #FFB3C0; --accent-soft: #3A2A18; --accent-text: #FFC48A;
@@ -24,6 +25,14 @@
     --kaeli-card: #FFF8F3; --kaeli-muted: #2B2E37;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #16161B; --surface: #1F1F26; --surface-alt: #292931; --text: #F6F1EC; --muted: #B3ACA6;
+  --border: #33333D; --divider: #45454F; --primary: #FF6B83; --on-primary: #2A0710;
+  --primary-soft: #3D1D27; --on-primary-soft: #FFB3C0; --accent-soft: #3A2A18; --accent-text: #FFC48A;
+  --hero-start: #4A1A2C; --hero-end: #4A2A14; --on-hero: #FFF6F0; --secondary: #F6F1EC; --on-secondary: #16161B;
+  --kaeli-card: #FFF8F3; --kaeli-muted: #2B2E37;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -36,8 +45,39 @@ img { max-width: 100%; height: auto; }
 /* Barra de arriba: logo y pastillas de idioma (como los chips de marcas de la app). */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; }
 .top .logo img { display: block; height: 40px; width: auto; }
+/* El logo sigue al tema elegido (no solo al del sistema). */
+.top .logo .night { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .top .logo .day { display: none; }
+  :root:not([data-theme="light"]) .top .logo .night { display: block; }
+}
+:root[data-theme="dark"] .top .logo .day { display: none; }
+:root[data-theme="dark"] .top .logo .night { display: block; }
+.top { flex-wrap: wrap; row-gap: 8px; }
+.top .tools { position: relative; display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.langs .name { display: none; }
+/* Menú de idiomas: solo en pantallas angostas (teléfono, o letra grande) y con JavaScript. */
+.lang-menu { display: none; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 700 .95rem/1 inherit; font-family: inherit; cursor: pointer; }
+@media (max-width: 599px) {
+  .js .lang-menu { display: inline-flex; }
+  .js .langs { display: none; position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 10; flex-direction: column; gap: 2px;
+    min-width: 11em; padding: 6px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+  .js .langs.open { display: flex; }
+  .js .langs button { justify-content: flex-start; min-height: var(--touch); border: 0; border-radius: 10px; text-align: start; font-size: 1rem; }
+  .js .langs .code { display: none; }
+  .js .langs .name { display: inline; }
+}
+/* Botón de claro / oscuro: luna en claro, sol en Noche. Sin JavaScript no hace nada, así que se oculta. */
+.theme-toggle { display: none; place-items: center; flex: none; width: var(--touch); height: var(--touch); border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; padding: 0; }
+.js .theme-toggle { display: grid; }
+.theme-toggle svg { grid-area: 1 / 1; }
+.theme-toggle[aria-pressed="false"] svg:last-child, .theme-toggle[aria-pressed="true"] svg:first-child { display: none; }
+.theme-toggle:focus-visible, .langs button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .langs { display: flex; gap: 6px; flex-wrap: wrap; }
-.langs button { font: 600 .9rem/1 inherit; font-family: inherit; min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px;
+.langs button { display: inline-flex; align-items: center; justify-content: center; font: 600 .9rem/1 inherit; font-family: inherit; min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 .langs button[aria-pressed="true"] { background: var(--secondary); color: var(--on-secondary); border-color: var(--secondary); }
 
@@ -84,9 +124,11 @@ h2 { font-size: 1.45rem; letter-spacing: -.02em; margin: 40px 0 6px; font-weight
 .video-soon .play { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
   background: var(--primary-soft); color: var(--on-primary-soft); }
 .video-soon strong { display: block; color: var(--text); }
+.video-soon > span:last-child { flex: 1 1 10em; min-width: 0; }
+.video-soon { flex-wrap: wrap; }
 
 /* Más guías: tarjetas con su ícono, como el tablero de Inicio. */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 14px; }
 .tile { display: flex; flex-direction: column; gap: 10px; min-height: 132px; padding: 18px; border-radius: var(--r-lg);
   background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .tile:hover, .tile:focus-visible { border-color: var(--primary); }
@@ -124,9 +166,12 @@ footer.site { margin-top: 56px; border-top: 2px dashed var(--divider); color: va
 footer.site .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-top: 20px; padding-bottom: 36px; }
 .kf-links { display: flex; flex-wrap: wrap; margin: 0 -8px; }
 .kf-links a, .kf-mail a { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 8px; color: var(--muted); font-weight: 600; }
-.kf-mail { margin: 0; }
+.kf-mail { margin: 0; min-width: 0; max-width: 100%; }
+.kf-mail a { overflow-wrap: anywhere; }
+footer.site .wrap > * { min-width: 0; max-width: 100%; }
 .kaeli-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 14px; border: 1px solid var(--kaeli-line);
   border-radius: 999px; background: var(--kaeli-card); color: var(--kaeli-muted); font-weight: 600; text-decoration: none; }
+.kaeli-link { flex-wrap: wrap; max-width: 100%; }
 .kaeli-link:hover { border-color: var(--kaeli-accent); }
 .kaeli-link img { display: block; height: 26px; width: auto; }
 
@@ -169,13 +214,13 @@ video.guide-video { display: block; width: 100%; max-width: 420px; border-radius
 .stores .soon::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .8; }
 .soon-note, .ios-note, .android-note { margin: 14px 0 0; font-size: .95rem; opacity: .95; }
 .marks { margin: 10px 0 0; font-size: .75rem; opacity: .8; }
-.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; }
 .feature { padding: 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
 .feature .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--on-primary-soft); margin-bottom: 12px; }
 .feature.alt .ico { background: var(--accent-soft); color: var(--accent-text); }
 .feature h3 { margin: 0 0 6px; font-size: 1.1rem; }
 .feature p { margin: 0; color: var(--muted); }
-.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: how; }
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; counter-reset: how; }
 .how li { counter-increment: how; padding: 20px; }
 .how li::before { content: counter(how); display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   background: var(--primary); color: var(--on-primary); font-weight: 800; margin-bottom: 10px; }
@@ -201,4 +246,12 @@ video.guide-video { display: block; width: 100%; max-width: 420px; border-radius
 
 /* Texto grande (hasta 200 %) y palabras largas (pt, fr): se cortan con guion en vez de salirse de la pantalla. */
 h1, h2, h3, .chip { overflow-wrap: break-word; hyphens: auto; }
-p, li, .lead { overflow-wrap: break-word; }
+p, li, .lead { overflow-wrap: anywhere; }
+
+/* Pantallas muy angostas (teléfono con letra al 200 %): los minutos bajan debajo del título. */
+@media (max-width: 360px) {
+  .receipt li a { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; }
+  .receipt .m { grid-column: 2; }
+  .tile { flex-wrap: wrap; }
+  .tile b { flex: 1 1 8em; min-width: 0; overflow-wrap: break-word; }
+}
