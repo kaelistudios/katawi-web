@@ -1,0 +1,201 @@
+/* Web de Katawi (katawi.kaeliapps.com): portada y guías. Diseño propio de Katawi (regla 13), aprobado por Susana el
+   3 dic 2026 (docs/web/propuesta-guias/). Colores y medidas de packages/design-tokens/tokens.json: tema Katawi y, en
+   modo oscuro, Noche. Lo copia `kaeli guias` a /assets/katawi.css: se edita aquí, en tool/web/assets/. */
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; font-display: swap; src: url(/assets/fonts/PlusJakartaSans-400.ttf); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; font-display: swap; src: url(/assets/fonts/PlusJakartaSans-600.ttf); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap; src: url(/assets/fonts/PlusJakartaSans-700.ttf); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; font-display: swap; src: url(/assets/fonts/PlusJakartaSans-800.ttf); }
+
+:root {
+  --bg: #FFF8F3; --surface: #FFFFFF; --surface-alt: #FFF0E7; --text: #2B2E37; --muted: #6B6570;
+  --border: #F3E0D6; --divider: #E6D2C8; --primary: #D42A4C; --on-primary: #FFFFFF;
+  --primary-soft: #FFE4E6; --on-primary-soft: #A8193A; --accent-soft: #FFEBD6; --accent-text: #A84A0C;
+  --hero-start: #C8264A; --hero-end: #C24E12; --on-hero: #FFFFFF; --secondary: #2B2E37; --on-secondary: #FFF8F3;
+  --r-md: 14px; --r-button: 16px; --r-lg: 20px; --r-xl: 24px; --touch: 48px; --max: 1080px;
+  --kaeli-line: var(--border); --kaeli-card: var(--surface); --kaeli-muted: var(--muted); --kaeli-accent: var(--primary);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16161B; --surface: #1F1F26; --surface-alt: #292931; --text: #F6F1EC; --muted: #B3ACA6;
+    --border: #33333D; --divider: #45454F; --primary: #FF6B83; --on-primary: #2A0710;
+    --primary-soft: #3D1D27; --on-primary-soft: #FFB3C0; --accent-soft: #3A2A18; --accent-text: #FFC48A;
+    --hero-start: #4A1A2C; --hero-end: #4A2A14; --on-hero: #FFF6F0; --secondary: #F6F1EC; --on-secondary: #16161B;
+    --kaeli-card: #FFF8F3; --kaeli-muted: #2B2E37;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.55 "Plus Jakarta Sans", system-ui, sans-serif; }
+a { color: var(--on-primary-soft); }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* Barra de arriba: logo y pastillas de idioma (como los chips de marcas de la app). */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; }
+.top .logo img { display: block; height: 40px; width: auto; }
+.langs { display: flex; gap: 6px; flex-wrap: wrap; }
+.langs button { font: 600 .9rem/1 inherit; font-family: inherit; min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--secondary); color: var(--on-secondary); border-color: var(--secondary); }
+
+/* Tarjeta de degradado (el «resumen» de Inicio). */
+.hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 28px 24px;
+  background: linear-gradient(135deg, var(--hero-start), var(--hero-end)); color: var(--on-hero); }
+.hero::after { content: ""; position: absolute; right: -70px; top: -70px; width: 240px; height: 240px; border-radius: 50%;
+  border: 34px solid rgb(255 255 255 / .08); pointer-events: none; }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 8px; font-weight: 800; }
+.hero p { margin: 0; max-width: 36em; opacity: .95; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+  background: rgb(255 255 255 / .18); font-weight: 700; font-size: .85rem; margin-bottom: 14px; }
+.stages { display: flex; gap: 6px; margin-top: 20px; }
+.stages i { flex: 1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .28); }
+.stages i.on { background: var(--on-hero); }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-weight: 600; font-size: .95rem; }
+
+h2 { font-size: 1.45rem; letter-spacing: -.02em; margin: 40px 0 6px; font-weight: 800; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+
+/* Ticket: tarjeta con muescas a los lados y línea punteada (la tarjeta de los paquetes en Envíos). */
+.ticket { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.ticket .cut { position: relative; height: 0; border-top: 2px dashed var(--divider); margin: 0 18px; }
+.ticket .cut::before, .ticket .cut::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--border); }
+.ticket .cut::before { left: -29px; clip-path: inset(0 0 0 50%); }
+.ticket .cut::after { right: -29px; clip-path: inset(0 50% 0 0); }
+
+/* Índice: Primeros pasos como un recibo, con el total de minutos abajo. */
+.receipt { max-width: 640px; }
+.receipt ol { list-style: none; margin: 0; padding: 8px 0; }
+.receipt li a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px;
+  padding: 8px 20px; color: var(--text); text-decoration: none; }
+.receipt li a:hover, .receipt li a:focus-visible { background: var(--surface-alt); }
+.receipt .n { font-weight: 800; color: var(--primary); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.receipt .t { font-weight: 700; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.receipt .t::after { content: ""; flex: 1; border-bottom: 2px dotted var(--divider); transform: translateY(-4px); min-width: 16px; }
+.receipt .m { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.receipt .total { display: flex; justify-content: space-between; padding: 16px 20px 18px; font-weight: 800; }
+
+/* Video que todavía no está: se ve a propósito, como un ticket «por llegar». */
+.video-soon { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: var(--r-lg);
+  border: 2px dashed var(--divider); background: var(--surface-alt); color: var(--muted); aspect-ratio: auto; }
+.video-soon .play { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--primary-soft); color: var(--on-primary-soft); }
+.video-soon strong { display: block; color: var(--text); }
+
+/* Más guías: tarjetas con su ícono, como el tablero de Inicio. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.tile { display: flex; flex-direction: column; gap: 10px; min-height: 132px; padding: 18px; border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.tile:hover, .tile:focus-visible { border-color: var(--primary); }
+.tile .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--on-primary-soft); }
+.tile.alt .ico { background: var(--accent-soft); color: var(--accent-text); }
+.tile b { font-size: 1.05rem; line-height: 1.3; }
+.tile span { color: var(--muted); font-size: .9rem; font-weight: 600; margin-top: auto; }
+
+/* Guía: pasos como tickets, con la captura del teléfono al lado (debajo en el teléfono). */
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 16px 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; }
+.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 18px; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) 260px; overflow: hidden; }
+.step .body { padding: 22px; align-self: center; }
+.page-guide .wrap { max-width: 880px; }
+.page-guide .step .body { padding: 28px 32px; }
+.step .num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); font-weight: 800; margin-bottom: 12px; }
+.step h3 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.3; }
+.step p { margin: 0; color: var(--muted); }
+.step .shot { background: var(--surface-alt); border-left: 2px dashed var(--divider); padding: 18px 24px 0; display: flex; align-items: flex-end; justify-content: center; }
+.step .shot img { display: block; width: 100%; max-width: 210px; border-radius: 22px 22px 0 0; border: 6px solid var(--secondary); border-bottom: 0;
+  box-shadow: 0 8px 24px rgb(43 46 55 / .12); }
+.step .shot.none { display: none; }
+.step.noshot { grid-template-columns: 1fr; }
+.tip { display: flex; gap: 14px; margin-top: 18px; padding: 18px 20px; border-radius: var(--r-lg); background: var(--accent-soft); color: var(--text); }
+.tip svg { flex: none; color: var(--accent-text); }
+.next { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; margin-top: 28px; padding: 12px 22px;
+  border-radius: var(--r-button); background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 700;
+  box-shadow: 0 10px 24px rgb(212 42 76 / .22); }
+.next small { display: block; font-weight: 600; opacity: .85; }
+
+/* Pie común (kaeli-tools), con los colores de Katawi. */
+footer.site { margin-top: 56px; border-top: 2px dashed var(--divider); color: var(--muted); }
+footer.site .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-top: 20px; padding-bottom: 36px; }
+.kf-links { display: flex; flex-wrap: wrap; margin: 0 -8px; }
+.kf-links a, .kf-mail a { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 8px; color: var(--muted); font-weight: 600; }
+.kf-mail { margin: 0; }
+.kaeli-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 14px; border: 1px solid var(--kaeli-line);
+  border-radius: 999px; background: var(--kaeli-card); color: var(--kaeli-muted); font-weight: 600; text-decoration: none; }
+.kaeli-link:hover { border-color: var(--kaeli-accent); }
+.kaeli-link img { display: block; height: 26px; width: auto; }
+
+main { padding-bottom: 8px; }
+@media (max-width: 720px) {
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step .shot { border-left: 0; border-top: 2px dashed var(--divider); }
+  .hero { padding: 24px 20px; }
+  footer.site .wrap { flex-direction: column; align-items: flex-start; }
+  .receipt li a { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 10px 16px; }
+  .receipt .t::after { display: none; }
+  .tile { flex-direction: row; align-items: center; min-height: 72px; padding: 12px 16px; gap: 14px; }
+  .tile b { flex: 1; }
+  .tile span { margin-top: 0; }
+}
+
+/* Sin JavaScript se ve el español; con JavaScript, el idioma elegido (el script común de kaeli guias pone .on). */
+html:not(.js) [data-lang="es"] { display: revert; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 9; background: var(--surface); color: var(--text); padding: 10px 14px; border-radius: 10px; }
+.skip:focus { left: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+video.guide-video { display: block; width: 100%; max-width: 420px; border-radius: var(--r-lg); background: #000; }
+
+/* Portada */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px; align-items: center; padding: 36px 32px 0; }
+.home-hero .copy { padding-bottom: 36px; }
+.home-hero h1 { font-size: clamp(2rem, 5.4vw, 3.1rem); }
+.home-hero .lead { font-size: 1.1rem; }
+.home-hero .phone { align-self: end; justify-self: center; width: min(100%, 280px); }
+.home-hero .phone img { display: block; width: 100%; border-radius: 30px 30px 0 0; border: 7px solid var(--secondary); border-bottom: 0; }
+.brands-line { margin: 14px 0 0; font-weight: 600; opacity: .95; }
+.stores { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 22px 0 0; }
+.stores .store { display: inline-block; line-height: 0; }
+.stores .store img { height: 52px; width: auto; }
+.stores .soon { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 18px; border-radius: 999px;
+  background: rgb(255 255 255 / .18); color: var(--on-hero); font-weight: 700; }
+.soon-note, .ios-note, .android-note { margin: 10px 0 0; font-size: .95rem; opacity: .95; }
+.marks { margin: 10px 0 0; font-size: .75rem; opacity: .8; }
+.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.feature { padding: 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
+.feature .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--on-primary-soft); margin-bottom: 12px; }
+.feature.alt .ico { background: var(--accent-soft); color: var(--accent-text); }
+.feature h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.feature p { margin: 0; color: var(--muted); }
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: how; }
+.how li { counter-increment: how; padding: 20px; }
+.how li::before { content: counter(how); display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); font-weight: 800; margin-bottom: 10px; }
+.how h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.how p { margin: 0; color: var(--muted); }
+.trial { padding: 24px; display: grid; gap: 6px; }
+.trial h3 { margin: 0; font-size: 1.25rem; }
+.trial p { margin: 0; color: var(--muted); }
+.trial .cut { margin: 14px 0; }
+.faq details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 10px; }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 56px; padding: 12px 18px; font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.4rem; color: var(--primary); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0; padding: 0 18px 16px; color: var(--muted); }
+.all-guides { display: inline-flex; align-items: center; min-height: var(--touch); margin-top: 12px; font-weight: 700; }
+@media (max-width: 720px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 0; }
+  .home-hero .copy { padding-bottom: 8px; }
+  .home-hero .phone { width: min(78%, 260px); }
+}
+
+/* Texto grande (hasta 200 %) y palabras largas (pt, fr): se cortan con guion en vez de salirse de la pantalla. */
+h1, h2, h3, .chip { overflow-wrap: break-word; hyphens: auto; }
+p, li, .lead { overflow-wrap: break-word; }
