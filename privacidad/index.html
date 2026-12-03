@@ -27,14 +27,16 @@
   nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
   nav button { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
   nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; overflow-wrap: break-word; hyphens: auto; }
   h2 { font-size: 1.1rem; margin: 24px 0 8px; }
-  p, li { color: var(--fg); }
+  p, li { color: var(--fg); overflow-wrap: anywhere; }
   .muted { color: var(--muted); }
   section.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-top: 16px; }
   a { color: var(--accent); overflow-wrap: anywhere; }
   [data-lang] { display: none; }
   [data-lang].on { display: block; }
+  /* Pantallas muy angostas (teléfono con letra al 200 %): menos márgenes para que nada empuje la página de lado. */
+  @media (max-width: 360px) { section.card { padding: 12px 14px; } ol, ul { padding-left: 1.3em; } }
   .updated { color: var(--muted); font-size: .9rem; }
 </style>
 <script>
@@ -214,8 +216,11 @@
       document.querySelectorAll('[data-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
     }
     var asked = new URLSearchParams(location.search).get('lang');
-    var browser = (navigator.language || 'es').slice(0, 2).toLowerCase();
-    show(langs.indexOf(asked) >= 0 ? asked : langs.indexOf(browser) >= 0 ? browser : 'es');
+    // El primero de los idiomas del navegador (en orden de preferencia) que la página tenga; si ninguno, el primero.
+    var wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    var phone = '';
+    for (var i = 0; i < wanted.length && !phone; i++) { var c = String(wanted[i]).slice(0, 2).toLowerCase(); if (langs.indexOf(c) >= 0) phone = c; }
+    show(langs.indexOf(asked) >= 0 ? asked : phone || 'es');
     document.querySelectorAll('[data-set]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.set); }); });
   })();
 </script>

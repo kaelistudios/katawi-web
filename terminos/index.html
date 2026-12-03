@@ -27,14 +27,16 @@
   nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
   nav button { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
   nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; overflow-wrap: break-word; hyphens: auto; }
   h2 { font-size: 1.1rem; margin: 24px 0 8px; }
-  p, li { color: var(--fg); }
+  p, li { color: var(--fg); overflow-wrap: anywhere; }
   .muted { color: var(--muted); }
   section.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-top: 16px; }
   a { color: var(--accent); overflow-wrap: anywhere; }
   [data-lang] { display: none; }
   [data-lang].on { display: block; }
+  /* Pantallas muy angostas (teléfono con letra al 200 %): menos márgenes para que nada empuje la página de lado. */
+  @media (max-width: 360px) { section.card { padding: 12px 14px; } ol, ul { padding-left: 1.3em; } }
   .updated { color: var(--muted); font-size: .9rem; }
 </style>
 <script>
@@ -77,7 +79,7 @@
 
   <div data-lang="es">
     <h1>Términos de uso de Katawi</h1>
-    <p class="updated">Última actualización: 3 de diciembre de 2026</p>
+    <p class="updated">Última actualización: 20 de noviembre de 2026</p>
 <p>Estos términos regulan el uso de la app Katawi, que ofrece Kaeli. Al crear una cuenta o usar la app, los aceptas. Si no estás de acuerdo, no uses la app.</p>
 <h2>Quién puede usarla</h2>
 <p>Debes tener al menos 18 años; la app no es para menores de edad. Eres responsable de lo que pasa con tu cuenta; cuida el acceso a tu correo y a tu teléfono.</p>
@@ -105,7 +107,7 @@
 
   <div data-lang="en">
     <h1>Katawi Terms of Use</h1>
-    <p class="updated">Last updated: December 3, 2026</p>
+    <p class="updated">Last updated: November 20, 2026</p>
 <p>These terms govern your use of the Katawi app, provided by Kaeli. By creating an account or using the app, you accept them. If you don't agree, don't use the app.</p>
 <h2>Who can use it</h2>
 <p>You must be at least 18 years old; the app is not for minors. You are responsible for what happens with your account; protect access to your email and your phone.</p>
@@ -133,7 +135,7 @@
 
   <div data-lang="pt">
     <h1>Termos de uso do Katawi</h1>
-    <p class="updated">Última atualização: 3 de dezembro de 2026</p>
+    <p class="updated">Última atualização: 20 de novembro de 2026</p>
 <p>Estes termos regem o uso do app Katawi, oferecido pela Kaeli. Ao criar uma conta ou usar o app, você os aceita. Se não concordar, não use o app.</p>
 <h2>Quem pode usar</h2>
 <p>Você precisa ter pelo menos 18 anos; o app não é para menores de idade. Você é responsável pelo que acontece com sua conta; proteja o acesso ao seu e-mail e ao seu celular.</p>
@@ -161,7 +163,7 @@
 
   <div data-lang="fr">
     <h1>Conditions d’utilisation de Katawi</h1>
-    <p class="updated">Dernière mise à jour : 3 décembre 2026</p>
+    <p class="updated">Dernière mise à jour : 20 novembre 2026</p>
 <p>Ces conditions encadrent l’utilisation de l’app Katawi, proposée par Kaeli. En créant un compte ou en utilisant l’app, vous les acceptez. Si vous n’êtes pas d’accord, n’utilisez pas l’app.</p>
 <h2>Qui peut l’utiliser</h2>
 <p>Vous devez avoir au moins 18 ans ; l’app n’est pas destinée aux mineurs. Vous êtes responsable de ce qui se passe avec votre compte ; protégez l’accès à votre e-mail et à votre téléphone.</p>
@@ -198,8 +200,11 @@
       document.querySelectorAll('[data-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
     }
     var asked = new URLSearchParams(location.search).get('lang');
-    var browser = (navigator.language || 'es').slice(0, 2).toLowerCase();
-    show(langs.indexOf(asked) >= 0 ? asked : langs.indexOf(browser) >= 0 ? browser : 'es');
+    // El primero de los idiomas del navegador (en orden de preferencia) que la página tenga; si ninguno, el primero.
+    var wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    var phone = '';
+    for (var i = 0; i < wanted.length && !phone; i++) { var c = String(wanted[i]).slice(0, 2).toLowerCase(); if (langs.indexOf(c) >= 0) phone = c; }
+    show(langs.indexOf(asked) >= 0 ? asked : phone || 'es');
     document.querySelectorAll('[data-set]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.set); }); });
   })();
 </script>

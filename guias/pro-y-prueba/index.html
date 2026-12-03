@@ -301,8 +301,11 @@
       if (push) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u); }
     }
     var asked = new URLSearchParams(location.search).get('lang');
-    var phone = (navigator.language || 'es').slice(0, 2).toLowerCase();
-    show(langs.indexOf(asked) >= 0 ? asked : langs.indexOf(phone) >= 0 ? phone : 'es');
+    // El primero de los idiomas del navegador (en orden de preferencia) que la página tenga; si ninguno, el primero.
+    var wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    var phone = '';
+    for (var i = 0; i < wanted.length && !phone; i++) { var c = String(wanted[i]).slice(0, 2).toLowerCase(); if (langs.indexOf(c) >= 0) phone = c; }
+    show(langs.indexOf(asked) >= 0 ? asked : phone || 'es');
     document.querySelectorAll('[data-set]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.set, true); }); });
     document.querySelectorAll('select[data-lang-select]').forEach(function (s) { s.addEventListener('change', function () { show(s.value, true); }); });
   })();

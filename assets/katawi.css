@@ -160,6 +160,8 @@ h2 { font-size: 1.45rem; letter-spacing: -.02em; margin: 40px 0 6px; font-weight
   border-radius: var(--r-button); background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 700;
   box-shadow: 0 10px 24px rgb(212 42 76 / .22); }
 .next small { display: block; font-weight: 600; opacity: .85; }
+.next > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.next > span:last-child { flex: none; }
 
 /* Pie común (kaeli-tools), con los colores de Katawi. */
 footer.site { margin-top: 56px; border-top: 2px dashed var(--divider); color: var(--muted); }
